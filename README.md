@@ -5,8 +5,8 @@ Personal portfolio website and matching ATS-friendly resume (`Resume.pdf` and ed
 ## Tech Stack
 
 - **Frontend:** React 19, TypeScript, Vite
-- **3D & Scroll Choreography:** Three.js (lazy-loaded 3D geometric core & atmospheric nebula), GSAP + ScrollTrigger (cinematic opening timeline, masked text reveals, pinned horizontal skills stage, scrubbed education & experience timelines), Lenis smooth scroll
-- **UI Micro-Interactions:** Framer Motion (navigation indicator & mobile drawer), magnetic buttons, 3D tilt cards, custom desktop cursor
+- **3D & Scroll Choreography:** Three.js (lazy-loaded explodable 3D processor assembly & particle nebula with Assembled / Exploded / Wireframe modes), GSAP + ScrollTrigger (cinematic opening timeline, masked text reveals, scrubbed education & experience timelines, interactive project stage transitions), Lenis smooth scroll
+- **Interactive Modules:** Dual-row opposing tech signal marquee, asymmetric editorial About bento grid, interactive 5-domain Skill Constellation, GitHub-backed Projects showcase (`Python`, `C-Programming`, `Football-Data-Analysis-`, `JARVIS`) with fullscreen inspection modal, Framer Motion navigation indicator & mobile drawer, magnetic buttons, 3D tilt cards, custom desktop cursor
 - **Styling:** Tailwind CSS v4 (deep obsidian/cyberpunk design tokens, volumetric lighting, reduced-motion support)
 - **Icons:** Lucide React
 - **Resume Generation:** `docx` (editable `.docx`) + Chromium headless print-to-PDF (`Resume.pdf`)
@@ -36,14 +36,19 @@ dk-portfolio/
 │   │   ├── HeroSection.tsx
 │   │   ├── MagneticButton.tsx
 │   │   ├── Navbar.tsx
+│   │   ├── ProjectPreviewArtwork.tsx
+│   │   ├── ProjectsSection.tsx
 │   │   ├── SectionHeading.tsx
 │   │   ├── SkillsSection.tsx
-│   │   └── ThreeStage.tsx         # Lazy-loaded Three.js 3D centerpiece & particle nebula
+│   │   ├── TechMarquee.tsx
+│   │   └── ThreeStage.tsx         # Lazy-loaded Three.js 3D processor & particle nebula
 │   ├── context/
+│   │   ├── SceneControlContext.tsx
 │   │   └── SmoothScrollContext.tsx # Lenis smooth-scroll synchronized with GSAP ScrollTrigger
 │   ├── data/
 │   │   ├── achievements.ts        # Typed verified credentials registry (empty until verified files added)
-│   │   └── profile.ts             # Verified personal, education, skills & internship data
+│   │   ├── profile.ts             # Verified personal, education, skills & internship data
+│   │   └── projects.ts            # Verified GitHub repository showcase metadata
 │   ├── hooks/
 │   │   ├── useActiveSection.ts
 │   │   ├── useReducedMotionPreference.ts

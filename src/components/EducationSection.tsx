@@ -53,7 +53,7 @@ export function EducationSection() {
     <section ref={sectionRef} id="education" className="relative scroll-mt-24 py-16 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
-          index="02"
+          index="05"
           label="Education"
           title="Academic Foundation"
           subtitle="Undergraduate engineering timeline combining circuit theory, analog electronics, and foundational computing."

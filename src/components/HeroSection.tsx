@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
 import {
   ArrowDown,
+  Box,
   Cpu,
   Download,
   Github,
+  Layers,
   Linkedin,
   Mail,
   MapPin,
@@ -13,22 +15,29 @@ import { PROFILE } from '../data/profile';
 import { useTypewriter } from '../hooks/useTypewriter';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { useSmoothScroll } from '../context/SmoothScrollContext';
+import { useSceneControl, type CoreVisualMode } from '../context/SceneControlContext';
 import { gsap } from '../lib/gsap';
 import { MagneticWrapper } from './MagneticButton';
+
+const CORE_MODES: { id: CoreVisualMode; label: string; icon: typeof Box }[] = [
+  { id: 'assembled', label: 'Assembled', icon: Box },
+  { id: 'exploded', label: 'Exploded', icon: Layers },
+  { id: 'wireframe', label: 'Wireframe', icon: Cpu },
+];
 
 export function HeroSection() {
   const typedRole = useTypewriter({ words: PROFILE.roles });
   const reducedMotion = useReducedMotionPreference();
   const { scrollTo } = useSmoothScroll();
+  const { coreMode, setCoreMode } = useSceneControl();
 
   const sectionRef = useRef<HTMLElement | null>(null);
-  const badgeWrapRef = useRef<HTMLDivElement | null>(null);
   const badgeCardRef = useRef<HTMLDivElement | null>(null);
   const glareRef = useRef<HTMLDivElement | null>(null);
   const [bootPercent, setBootPercent] = useState(reducedMotion ? 100 : 0);
 
   const resumePdfUrl = `${import.meta.env.BASE_URL}Resume.pdf`;
-  const nameWords = PROFILE.fullName.split(' ');
+  const nameWords = PROFILE.displayName.split(' ');
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -44,7 +53,6 @@ export function HeroSection() {
     const ctx = gsap.context(() => {
       const introTl = gsap.timeline({ defaults: { ease: 'expo.out' } });
 
-      // 1. Subtle ambient glow & boot telemetry tick (non-blocking)
       introTl
         .from('.hero-glow-aura', {
           opacity: 0,
@@ -55,13 +63,12 @@ export function HeroSection() {
           counter,
           {
             value: 100,
-            duration: 0.68,
+            duration: 0.65,
             ease: 'power2.out',
             onUpdate: () => setBootPercent(Math.round(counter.value)),
           },
           0
         )
-        // 2. Pill & eyebrow reveal
         .from(
           '.hero-eyebrow',
           {
@@ -71,37 +78,43 @@ export function HeroSection() {
           },
           0.08
         )
-        // 3. Masked word-by-word hero headline reveal
         .from(
           '.hero-name-word',
           {
             yPercent: 112,
             opacity: 0,
             duration: 0.85,
-            stagger: 0.08,
+            stagger: 0.1,
           },
           0.16
         )
-        // 4. Role typewriter & supporting description
+        .from(
+          '.hero-identity-line',
+          {
+            y: 14,
+            opacity: 0,
+            duration: 0.55,
+          },
+          0.28
+        )
         .from(
           '.hero-role-row',
           {
-            y: 18,
+            y: 16,
             opacity: 0,
-            duration: 0.6,
+            duration: 0.58,
           },
-          0.34
+          0.36
         )
         .from(
           '.hero-intro-copy',
           {
             y: 18,
             opacity: 0,
-            duration: 0.65,
+            duration: 0.62,
           },
-          0.42
+          0.44
         )
-        // 5. Staggered CTA buttons & social strip
         .from(
           '.hero-cta-item',
           {
@@ -110,7 +123,7 @@ export function HeroSection() {
             duration: 0.55,
             stagger: 0.08,
           },
-          0.5
+          0.52
         )
         .from(
           '.hero-social-strip',
@@ -121,33 +134,39 @@ export function HeroSection() {
           },
           0.62
         )
-        // 6. 3D Hanging DK Identity Badge entrance
         .from(
           '.hero-badge-stage',
           {
             y: -26,
-            rotationZ: -2.2,
+            rotationZ: -2,
             opacity: 0,
             duration: 0.95,
             ease: 'power3.out',
           },
-          0.24
+          0.22
+        )
+        .from(
+          '.hero-bg-wordmark',
+          {
+            opacity: 0,
+            y: 28,
+            duration: 1.0,
+          },
+          0.35
         );
 
-      // Gentle lanyard sway animation
       gsap.to('.hero-lanyard-swing', {
-        rotationZ: 1.2,
-        duration: 3.4,
+        rotationZ: 1.1,
+        duration: 3.6,
         repeat: -1,
         yoyo: true,
         ease: 'sine.inOut',
         transformOrigin: 'top center',
       });
 
-      // Scroll-linked subtle parallax depth when scrolling past hero
       gsap.to('.hero-parallax-layer', {
-        y: -48,
-        opacity: 0.86,
+        y: -44,
+        opacity: 0.88,
         ease: 'none',
         scrollTrigger: {
           trigger: section,
@@ -214,22 +233,32 @@ export function HeroSection() {
     <section
       ref={sectionRef}
       id="home"
-      className="relative flex min-h-[calc(100vh-1rem)] items-center pt-24 pb-16 sm:pt-28 sm:pb-24"
+      className="relative flex min-h-screen flex-col justify-between overflow-hidden pt-24 pb-8 sm:pt-28 sm:pb-10"
     >
       {/* Hero Volumetric Light Accent */}
       <div
         aria-hidden="true"
-        className="hero-glow-aura pointer-events-none absolute top-20 left-1/2 -z-10 h-[28rem] w-[28rem] -translate-x-1/2 rounded-full bg-gradient-to-tr from-cyan-500/12 via-blue-600/12 to-purple-600/14 blur-[110px]"
+        className="hero-glow-aura pointer-events-none absolute top-16 left-1/2 -z-10 h-[30rem] w-[30rem] -translate-x-1/2 rounded-full bg-gradient-to-tr from-cyan-500/12 via-blue-600/12 to-purple-600/14 blur-[120px]"
       />
 
-      <div className="hero-parallax-layer mx-auto grid w-full max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
+      {/* Monumental Architectural Backdrop Wordmark (Reference 2 inspiration) */}
+      <div
+        aria-hidden="true"
+        className="hero-bg-wordmark pointer-events-none absolute inset-x-0 bottom-4 -z-10 select-none overflow-hidden text-center"
+      >
+        <span className="block font-display text-[13vw] leading-[0.82] font-bold tracking-[0.06em] text-white/[0.025] uppercase">
+          DINESH KARTHIK
+        </span>
+      </div>
+
+      <div className="hero-parallax-layer mx-auto my-auto grid w-full max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
         {/* Left: Cinematic Identity Sequence */}
         <div className="lg:col-span-7">
           <div className="hero-eyebrow mb-5 flex flex-wrap items-center gap-3">
             <div className="inline-flex items-center gap-2.5 rounded-2xl border border-cyan-400/25 bg-cyan-500/10 px-3.5 py-1.5 backdrop-blur-md sm:rounded-full">
               <span className="h-2 w-2 shrink-0 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee]" />
               <span className="font-mono text-[11px] leading-snug font-medium tracking-wider text-cyan-200 uppercase sm:text-xs">
-                ECE Student • Sathyabama Institute of Science and Technology
+                Sathyabama Institute of Science and Technology
               </span>
             </div>
 
@@ -239,11 +268,11 @@ export function HeroSection() {
             </span>
           </div>
 
-          <h1 className="text-4xl font-bold tracking-tight text-slate-50 sm:text-5xl lg:text-6xl xl:text-[4rem]">
-            <span className="hero-eyebrow mb-2 block font-mono text-sm font-medium tracking-[0.22em] text-blue-400 uppercase">
-              SYS // PORTFOLIO PROFILE
+          <h1 className="text-4xl font-bold tracking-tight text-slate-50 sm:text-5xl lg:text-6xl xl:text-[4.25rem]">
+            <span className="hero-eyebrow mb-2 block font-mono text-xs font-medium tracking-[0.26em] text-blue-400 uppercase sm:text-sm">
+              H DINESH KARTHIK // DK PORTFOLIO
             </span>
-            <span className="flex flex-wrap gap-x-3.5 gap-y-1">
+            <span className="flex flex-wrap gap-x-4 gap-y-1">
               {nameWords.map((word) => (
                 <span key={word} className="inline-block overflow-hidden pb-1">
                   <span className="hero-name-word cyber-text-gradient inline-block">
@@ -254,8 +283,13 @@ export function HeroSection() {
             </span>
           </h1>
 
+          {/* Exact Requested Identity Bar */}
+          <p className="hero-identity-line mt-3 font-mono text-xs font-semibold tracking-[0.18em] text-slate-200 uppercase sm:text-sm">
+            {PROFILE.identityLine}
+          </p>
+
           {/* Animated Role Line */}
-          <div className="hero-role-row mt-4 flex min-h-[2.25rem] items-center gap-2.5 font-mono text-base sm:text-xl">
+          <div className="hero-role-row mt-3 flex min-h-[2rem] items-center gap-2.5 font-mono text-sm sm:text-lg">
             <span className="text-purple-400" aria-hidden="true">
               &gt;_
             </span>
@@ -264,24 +298,24 @@ export function HeroSection() {
             </span>
             <span aria-hidden="true" className="font-medium text-cyan-300">
               {typedRole}
-              <span className="ml-0.5 inline-block h-5 w-[2px] translate-y-0.5 animate-pulse bg-cyan-300" />
+              <span className="ml-0.5 inline-block h-4 w-[2px] translate-y-0.5 animate-pulse bg-cyan-300 sm:h-5" />
             </span>
           </div>
 
-          <p className="hero-intro-copy mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
+          <p className="hero-intro-copy mt-4 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
             {PROFILE.heroIntro}
           </p>
 
-          {/* Primary Call-to-Action Buttons (Magnetic) */}
-          <div className="mt-8 flex flex-wrap items-center gap-3.5">
+          {/* Primary Call-to-Action Buttons */}
+          <div className="mt-7 flex flex-wrap items-center gap-3.5">
             <div className="hero-cta-item">
               <MagneticWrapper>
                 <a
-                  href="#about"
-                  onClick={(e) => handleScrollLink(e, 'about')}
+                  href="#projects"
+                  onClick={(e) => handleScrollLink(e, 'projects')}
                   className="btn-cyber-primary inline-flex items-center gap-2.5 rounded-xl px-5 py-3 text-sm font-semibold text-white"
                 >
-                  <span>Explore My Profile</span>
+                  <span>Explore Projects</span>
                   <ArrowDown className="h-4 w-4" aria-hidden="true" />
                 </a>
               </MagneticWrapper>
@@ -314,44 +348,72 @@ export function HeroSection() {
             </div>
           </div>
 
-          {/* Direct Verified Links */}
-          <div className="hero-social-strip mt-8 flex flex-wrap items-center gap-4 border-t border-slate-800/80 pt-6 text-sm text-slate-400">
-            <a
-              href={PROFILE.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-slate-300 transition-colors hover:bg-slate-800/70 hover:text-cyan-300"
+          {/* Direct Verified Links + Interactive 3D Core Mode Pill */}
+          <div className="hero-social-strip mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-slate-800/80 pt-5 text-sm text-slate-400">
+            <div className="flex flex-wrap items-center gap-3">
+              <a
+                href={PROFILE.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link-underline inline-flex items-center gap-2 rounded-lg px-2 py-1 text-slate-300 transition-colors hover:text-cyan-300"
+              >
+                <Github className="h-4 w-4" aria-hidden="true" />
+                <span>GitHub</span>
+              </a>
+              <a
+                href={PROFILE.linkedinUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link-underline inline-flex items-center gap-2 rounded-lg px-2 py-1 text-slate-300 transition-colors hover:text-blue-300"
+              >
+                <Linkedin className="h-4 w-4" aria-hidden="true" />
+                <span>LinkedIn</span>
+              </a>
+              <span className="inline-flex items-center gap-1.5 text-slate-400">
+                <MapPin className="h-4 w-4 text-cyan-400/80" aria-hidden="true" />
+                <span>{PROFILE.location}</span>
+              </span>
+            </div>
+
+            {/* Interactive 3D Scene Mode Bar (Reference 1 & 2 synthesis) */}
+            <div
+              role="group"
+              aria-label="3D Core Display Mode"
+              className="inline-flex items-center gap-1 rounded-xl border border-slate-800 bg-slate-950/80 p-1"
             >
-              <Github className="h-4 w-4" aria-hidden="true" />
-              <span>GitHub</span>
-            </a>
-            <a
-              href={PROFILE.linkedinUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-slate-300 transition-colors hover:bg-slate-800/70 hover:text-blue-300"
-            >
-              <Linkedin className="h-4 w-4" aria-hidden="true" />
-              <span>LinkedIn</span>
-            </a>
-            <span className="inline-flex items-center gap-1.5 text-slate-400">
-              <MapPin className="h-4 w-4 text-cyan-400/80" aria-hidden="true" />
-              <span>{PROFILE.location}</span>
-            </span>
+              {CORE_MODES.map((mode) => {
+                const Icon = mode.icon;
+                const active = coreMode === mode.id;
+                return (
+                  <button
+                    key={mode.id}
+                    type="button"
+                    onClick={() => setCoreMode(mode.id)}
+                    aria-pressed={active}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-mono text-[11px] transition-colors ${
+                      active
+                        ? 'bg-cyan-500/18 text-cyan-200'
+                        : 'text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    <Icon className="h-3 w-3" aria-hidden="true" />
+                    <span>{mode.label}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
         {/* Right: Interactive 3D Hanging Holographic DK Identity Badge */}
         <div
-          ref={badgeWrapRef}
           onPointerMove={handleBadgePointerMove}
           onPointerLeave={handleBadgePointerLeave}
           className="hero-badge-stage relative lg:col-span-5"
         >
           <div className="hero-lanyard-swing relative">
-            {/* Subtle Lanyard Tether & Clasp (Desktop visual detail) */}
             <div aria-hidden="true" className="mx-auto hidden w-24 flex-col items-center sm:flex">
-              <div className="h-7 w-[2px] bg-gradient-to-b from-transparent via-cyan-400/50 to-cyan-300/80" />
+              <div className="h-6 w-[2px] bg-gradient-to-b from-transparent via-cyan-400/50 to-cyan-300/80" />
               <div className="flex h-4 w-10 items-center justify-center rounded-t-md border border-b-0 border-cyan-400/40 bg-slate-900/90">
                 <span className="h-1 w-4 rounded-full bg-cyan-300/60" />
               </div>
@@ -361,24 +423,12 @@ export function HeroSection() {
               ref={badgeCardRef}
               className="cyber-glass relative overflow-hidden rounded-2xl p-6 will-change-transform sm:p-7"
             >
-              {/* Holographic interactive overlay */}
               <div
                 ref={glareRef}
                 aria-hidden="true"
                 className="holo-sheen pointer-events-none absolute inset-0 opacity-35 transition-opacity duration-300"
               />
 
-              {/* Decorative ambient edges */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-12 -right-12 h-36 w-36 rounded-full bg-cyan-500/15 blur-2xl"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -bottom-12 -left-12 h-36 w-36 rounded-full bg-purple-500/15 blur-2xl"
-              />
-
-              {/* Terminal Window Bar */}
               <div className="relative mb-6 flex items-center justify-between border-b border-slate-800/90 pb-4">
                 <div className="flex items-center gap-2.5">
                   <Terminal className="h-4 w-4 text-cyan-300" aria-hidden="true" />
@@ -392,7 +442,6 @@ export function HeroSection() {
                 </span>
               </div>
 
-              {/* Monogram & Role Matrix */}
               <div className="relative mb-6 flex items-center gap-4">
                 <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-cyan-400/40 bg-gradient-to-br from-blue-600/30 via-slate-900 to-purple-600/30 font-cyber text-2xl font-bold text-cyan-200 shadow-[0_0_24px_-6px_rgba(34,211,238,0.55)]">
                   {PROFILE.monogram}
@@ -410,8 +459,7 @@ export function HeroSection() {
                 </div>
               </div>
 
-              {/* Key-Value Identity Specs */}
-              <dl className="relative space-y-3.5 font-mono text-xs sm:text-sm">
+              <dl className="relative space-y-3 font-mono text-xs sm:text-sm">
                 <div className="flex items-start justify-between gap-4 rounded-xl border border-slate-800/80 bg-slate-950/60 px-3.5 py-2.5">
                   <dt className="text-slate-400">Institution</dt>
                   <dd className="text-right font-sans font-medium text-slate-100">
@@ -443,6 +491,21 @@ export function HeroSection() {
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Scroll Indicator */}
+      <div className="mx-auto mt-6 flex w-full max-w-6xl items-center justify-center px-4">
+        <a
+          href="#about"
+          onClick={(e) => handleScrollLink(e, 'about')}
+          aria-label="Scroll to About section"
+          className="group inline-flex flex-col items-center gap-2 font-mono text-[10px] tracking-[0.24em] text-slate-400 uppercase transition-colors hover:text-cyan-300"
+        >
+          <span>Scroll to Explore</span>
+          <span className="flex h-7 w-4 items-start justify-center rounded-full border border-slate-700 p-1 group-hover:border-cyan-400/60">
+            <span className="h-1.5 w-1 animate-bounce rounded-full bg-cyan-400" />
+          </span>
+        </a>
       </div>
     </section>
   );

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
+import { useSceneControl } from '../context/SceneControlContext';
 
 function createParticleTexture(): THREE.CanvasTexture | null {
   const canvas = document.createElement('canvas');
@@ -26,6 +27,18 @@ function createParticleTexture(): THREE.CanvasTexture | null {
 export default function ThreeStage() {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const reducedMotion = useReducedMotionPreference();
+  const { coreMode, accentHint } = useSceneControl();
+
+  const modeRef = useRef(coreMode);
+  const accentRef = useRef(accentHint);
+
+  useEffect(() => {
+    modeRef.current = coreMode;
+  }, [coreMode]);
+
+  useEffect(() => {
+    accentRef.current = accentHint;
+  }, [accentHint]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -41,11 +54,10 @@ export default function ThreeStage() {
         powerPreference: 'high-performance',
       });
     } catch {
-      // Gracefully fall back to CSS volumetric backdrop if WebGL is unavailable
       return;
     }
 
-    const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.35 : 1.75);
+    const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.3 : 1.75);
     renderer.setPixelRatio(dpr);
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setClearColor(0x000000, 0);
@@ -55,7 +67,7 @@ export default function ThreeStage() {
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x05070e, 0.045);
+    scene.fog = new THREE.FogExp2(0x04060c, 0.045);
 
     const camera = new THREE.PerspectiveCamera(
       52,
@@ -63,13 +75,13 @@ export default function ThreeStage() {
       0.1,
       60
     );
-    camera.position.set(0, 0, isMobile ? 9.5 : 8.2);
+    camera.position.set(0, 0, isMobile ? 9.6 : 8.2);
 
-    // Lighting — electric cyan, deep blue, and violet rim
-    const ambientLight = new THREE.AmbientLight(0x94a3b8, 0.65);
+    // Dynamic lighting
+    const ambientLight = new THREE.AmbientLight(0x94a3b8, 0.7);
     scene.add(ambientLight);
 
-    const keyLight = new THREE.PointLight(0x22d3ee, 28, 26, 1.6);
+    const keyLight = new THREE.PointLight(0x22d3ee, 30, 26, 1.6);
     keyLight.position.set(4.5, 3.8, 5.2);
     scene.add(keyLight);
 
@@ -81,62 +93,102 @@ export default function ThreeStage() {
     rimLight.position.set(0.5, 4.5, -4.5);
     scene.add(rimLight);
 
-    // 3D Geometric Cyber-Core Assembly
+    // Explodable Precision 3D Engineering Assembly
     const coreGroup = new THREE.Group();
-    coreGroup.position.set(isMobile ? 0.6 : 2.35, isMobile ? 1.15 : 0.15, -1.2);
+    coreGroup.position.set(isMobile ? 0.65 : 2.35, isMobile ? 1.1 : 0.12, -1.2);
     scene.add(coreGroup);
 
-    const innerGeo = new THREE.IcosahedronGeometry(1.12, 1);
+    // 1. Central Processor Crystal
+    const innerGeo = new THREE.OctahedronGeometry(0.92, 0);
     const innerMat = new THREE.MeshPhysicalMaterial({
       color: 0x0b1630,
-      emissive: 0x0e2a4d,
-      emissiveIntensity: 0.65,
-      metalness: 0.72,
-      roughness: 0.2,
-      clearcoat: 0.9,
-      clearcoatRoughness: 0.15,
+      emissive: 0x0d2b4f,
+      emissiveIntensity: 0.72,
+      metalness: 0.76,
+      roughness: 0.18,
+      clearcoat: 0.95,
+      clearcoatRoughness: 0.12,
       flatShading: true,
       transparent: true,
-      opacity: 0.92,
+      opacity: 0.94,
     });
     const innerMesh = new THREE.Mesh(innerGeo, innerMat);
     coreGroup.add(innerMesh);
 
-    const cageGeo = new THREE.IcosahedronGeometry(1.5, 1);
+    // 2. Faceted Mid Geodesic Shell
+    const shellGeo = new THREE.IcosahedronGeometry(1.36, 1);
+    const shellMat = new THREE.MeshStandardMaterial({
+      color: 0x162442,
+      emissive: 0x112a52,
+      emissiveIntensity: 0.35,
+      metalness: 0.65,
+      roughness: 0.25,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.42,
+    });
+    const shellMesh = new THREE.Mesh(shellGeo, shellMat);
+    coreGroup.add(shellMesh);
+
+    // 3. Outer Telemetry Cage
+    const cageGeo = new THREE.IcosahedronGeometry(1.74, 1);
     const cageMat = new THREE.MeshBasicMaterial({
       color: 0x22d3ee,
       wireframe: true,
       transparent: true,
-      opacity: 0.24,
+      opacity: 0.2,
     });
     const cageMesh = new THREE.Mesh(cageGeo, cageMat);
     coreGroup.add(cageMesh);
 
-    const ringOneGeo = new THREE.TorusGeometry(2.05, 0.014, 12, isMobile ? 64 : 110);
+    // 4. Dual Gimbal Rings
+    const ringSegments = isMobile ? 56 : 110;
+    const ringOneGeo = new THREE.TorusGeometry(2.08, 0.014, 12, ringSegments);
     const ringOneMat = new THREE.MeshBasicMaterial({
       color: 0x3b82f6,
       transparent: true,
-      opacity: 0.48,
+      opacity: 0.52,
     });
     const ringOne = new THREE.Mesh(ringOneGeo, ringOneMat);
     ringOne.rotation.set(Math.PI * 0.36, Math.PI * 0.18, 0);
     coreGroup.add(ringOne);
 
-    const ringTwoGeo = new THREE.TorusGeometry(2.42, 0.011, 12, isMobile ? 64 : 110);
+    const ringTwoGeo = new THREE.TorusGeometry(2.44, 0.011, 12, ringSegments);
     const ringTwoMat = new THREE.MeshBasicMaterial({
       color: 0xa855f7,
       transparent: true,
-      opacity: 0.36,
+      opacity: 0.4,
     });
     const ringTwo = new THREE.Mesh(ringTwoGeo, ringTwoMat);
     ringTwo.rotation.set(-Math.PI * 0.28, Math.PI * 0.42, 0.2);
     coreGroup.add(ringTwo);
 
-    // Atmospheric Particle Nebula
-    const particleCount = isMobile ? 180 : 460;
+    // 5. Orbiting Circuit Satellite Nodes (for Exploded Tech Callout feeling)
+    const nodeGeo = new THREE.SphereGeometry(0.065, 12, 12);
+    const nodeMatCyan = new THREE.MeshBasicMaterial({ color: 0x22d3ee });
+    const nodeMatPurple = new THREE.MeshBasicMaterial({ color: 0xa855f7 });
+    const nodeDirs = [
+      new THREE.Vector3(1, 0.4, 0.2),
+      new THREE.Vector3(-1, -0.4, -0.2),
+      new THREE.Vector3(0.2, 1, -0.4),
+      new THREE.Vector3(-0.2, -1, 0.4),
+      new THREE.Vector3(0.4, -0.3, 1),
+      new THREE.Vector3(-0.4, 0.3, -1),
+    ];
+    const satelliteNodes = nodeDirs.map((dir, i) => {
+      const mesh = new THREE.Mesh(
+        nodeGeo,
+        i % 2 === 0 ? nodeMatCyan : nodeMatPurple
+      );
+      mesh.userData.dir = dir.clone().normalize();
+      coreGroup.add(mesh);
+      return mesh;
+    });
+
+    // 6. Atmospheric Particle Field
+    const particleCount = isMobile ? 160 : 440;
     const positions = new Float32Array(particleCount * 3);
     const colors = new Float32Array(particleCount * 3);
-
     const palette = [
       new THREE.Color(0x22d3ee),
       new THREE.Color(0x3b82f6),
@@ -174,16 +226,15 @@ export default function ThreeStage() {
       depthWrite: false,
       sizeAttenuation: true,
     });
-
     const particleCloud = new THREE.Points(particlesGeo, particlesMat);
     scene.add(particleCloud);
 
-    // Scroll & pointer interpolation targets
     let pointerX = 0;
     let pointerY = 0;
     let smoothPointerX = 0;
     let smoothPointerY = 0;
     let smoothScroll = 0;
+    let smoothExplode = 0;
     let animId = 0;
 
     const clock = new THREE.Clock();
@@ -208,10 +259,14 @@ export default function ThreeStage() {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setPixelRatio(
-        Math.min(window.devicePixelRatio || 1, mobileNow ? 1.35 : 1.75)
+        Math.min(window.devicePixelRatio || 1, mobileNow ? 1.3 : 1.75)
       );
       renderer.setSize(window.innerWidth, window.innerHeight);
     };
+
+    const targetCyan = new THREE.Color(0x22d3ee);
+    const targetBlue = new THREE.Color(0x3b82f6);
+    const targetPurple = new THREE.Color(0xa855f7);
 
     const renderFrame = () => {
       if (!renderer) return;
@@ -219,32 +274,70 @@ export default function ThreeStage() {
       const elapsed = clock.getElapsedTime();
       const targetScroll = getScrollProgress();
       smoothScroll += (targetScroll - smoothScroll) * 0.065;
-      smoothPointerX += (pointerX - smoothPointerX) * 0.05;
-      smoothPointerY += (pointerY - smoothPointerY) * 0.05;
+      smoothPointerX += (pointerX - smoothPointerX) * 0.055;
+      smoothPointerY += (pointerY - smoothPointerY) * 0.055;
 
-      // Scroll-choreographed 3D arc across portfolio sections
-      const basePosX = isMobile ? 0.5 : 2.35 - smoothScroll * 3.8;
-      const basePosY = isMobile ? 1.1 : 0.15 - Math.sin(smoothScroll * Math.PI) * 0.85;
-      const basePosZ = -1.2 - Math.sin(smoothScroll * Math.PI) * 1.1;
+      const mode = modeRef.current;
+      const targetExplode =
+        mode === 'exploded' ? 1 : 0.18 * Math.sin(smoothScroll * Math.PI);
+      smoothExplode += (targetExplode - smoothExplode) * 0.07;
+
+      // Wireframe vs physical shader transitions
+      const isWire = mode === 'wireframe';
+      innerMat.wireframe = isWire;
+      innerMat.opacity = isWire ? 0.65 : 0.94;
+      cageMat.opacity = isWire ? 0.48 : 0.2;
+      shellMat.opacity = isWire ? 0.6 : 0.42;
+
+      // Dynamic keyLight hue reacting smoothly to active interactive hint
+      const desiredColor =
+        accentRef.current === 'purple'
+          ? targetPurple
+          : accentRef.current === 'blue'
+            ? targetBlue
+            : targetCyan;
+      keyLight.color.lerp(desiredColor, 0.06);
+
+      // Scroll-choreographed 3D path
+      const basePosX = isMobile ? 0.6 : 2.35 - smoothScroll * 3.75;
+      const basePosY = isMobile ? 1.05 : 0.12 - Math.sin(smoothScroll * Math.PI) * 0.78;
+      const basePosZ = -1.2 - Math.sin(smoothScroll * Math.PI) * 1.15;
 
       coreGroup.position.set(basePosX, basePosY, basePosZ);
-      coreGroup.scale.setScalar(1 - smoothScroll * 0.14);
+      coreGroup.scale.setScalar(1 - smoothScroll * 0.12);
 
-      innerMesh.rotation.y = elapsed * 0.22 + smoothScroll * Math.PI * 1.4;
-      innerMesh.rotation.x = elapsed * 0.14 + smoothScroll * 0.9;
+      // Exploded radial expansion
+      innerMesh.rotation.y = elapsed * 0.24 + smoothScroll * Math.PI * 1.4;
+      innerMesh.rotation.x = elapsed * 0.15 + smoothScroll * 0.9;
+      innerMesh.scale.setScalar(1 - smoothExplode * 0.08);
 
-      cageMesh.rotation.y = -elapsed * 0.16 - smoothScroll * Math.PI * 1.1;
-      cageMesh.rotation.z = elapsed * 0.09;
+      shellMesh.scale.setScalar(1 + smoothExplode * 0.34);
+      shellMesh.rotation.y = -elapsed * 0.18 - smoothScroll * Math.PI;
+      shellMesh.rotation.z = elapsed * 0.09;
 
-      ringOne.rotation.z = elapsed * 0.25 + smoothScroll * 1.6;
-      ringTwo.rotation.x = -Math.PI * 0.28 + smoothScroll * 1.2;
+      cageMesh.scale.setScalar(1 + smoothExplode * 0.56);
+      cageMesh.rotation.y = elapsed * 0.11 + smoothScroll * 1.1;
+
+      ringOne.scale.setScalar(1 + smoothExplode * 0.25);
+      ringOne.position.z = smoothExplode * 0.45;
+      ringOne.rotation.z = elapsed * 0.26 + smoothScroll * 1.6;
+
+      ringTwo.scale.setScalar(1 + smoothExplode * 0.35);
+      ringTwo.position.z = -smoothExplode * 0.45;
+      ringTwo.rotation.x = -Math.PI * 0.28 + smoothScroll * 1.25;
       ringTwo.rotation.y = elapsed * 0.18 + Math.PI * 0.42;
 
-      particleCloud.rotation.y = elapsed * 0.025 + smoothScroll * 0.45;
-      particleCloud.rotation.x = smoothScroll * 0.2;
+      satelliteNodes.forEach((node, idx) => {
+        const dir = node.userData.dir as THREE.Vector3;
+        const dist = 1.65 + smoothExplode * 0.95 + Math.sin(elapsed * 1.2 + idx) * 0.08;
+        node.position.copy(dir).multiplyScalar(dist);
+      });
 
-      camera.position.x = smoothPointerX * 0.45;
-      camera.position.y = smoothPointerY * 0.32;
+      particleCloud.rotation.y = elapsed * 0.024 + smoothScroll * 0.45;
+      particleCloud.rotation.x = smoothScroll * 0.22;
+
+      camera.position.x = smoothPointerX * 0.48;
+      camera.position.y = smoothPointerY * 0.34;
       camera.lookAt(0, 0, -1.2);
 
       renderer.render(scene, camera);
@@ -275,12 +368,17 @@ export default function ThreeStage() {
 
       innerGeo.dispose();
       innerMat.dispose();
+      shellGeo.dispose();
+      shellMat.dispose();
       cageGeo.dispose();
       cageMat.dispose();
       ringOneGeo.dispose();
       ringOneMat.dispose();
       ringTwoGeo.dispose();
       ringTwoMat.dispose();
+      nodeGeo.dispose();
+      nodeMatCyan.dispose();
+      nodeMatPurple.dispose();
       particlesGeo.dispose();
       particlesMat.dispose();
       particleTexture?.dispose();

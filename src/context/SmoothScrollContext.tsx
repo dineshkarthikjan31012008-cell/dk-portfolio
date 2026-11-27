@@ -12,10 +12,14 @@ import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference'
 
 interface SmoothScrollContextValue {
   scrollTo: (target: string | HTMLElement | number) => void;
+  pauseScroll: () => void;
+  resumeScroll: () => void;
 }
 
 const SmoothScrollContext = createContext<SmoothScrollContextValue>({
   scrollTo: () => {},
+  pauseScroll: () => {},
+  resumeScroll: () => {},
 });
 
 export function useSmoothScroll() {
@@ -34,11 +38,11 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
     }
 
     const lenis = new Lenis({
-      duration: 1.15,
+      duration: 1.1,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
       wheelMultiplier: 0.95,
-      touchMultiplier: 1.5,
+      touchMultiplier: 1.4,
     });
 
     lenisRef.current = lenis;
@@ -57,7 +61,7 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
 
     const refreshTimer = window.setTimeout(() => {
       ScrollTrigger.refresh();
-    }, 150);
+    }, 180);
 
     return () => {
       window.clearTimeout(refreshTimer);
@@ -68,6 +72,14 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
     };
   }, [reducedMotion]);
 
+  const pauseScroll = useCallback(() => {
+    lenisRef.current?.stop();
+  }, []);
+
+  const resumeScroll = useCallback(() => {
+    lenisRef.current?.start();
+  }, []);
+
   const scrollTo = useCallback(
     (target: string | HTMLElement | number) => {
       if (typeof target === 'string' && target.startsWith('#')) {
@@ -75,7 +87,7 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
         if (!el) return;
 
         if (lenisRef.current && !reducedMotion) {
-          lenisRef.current.scrollTo(el, { offset: -64, duration: 1.1 });
+          lenisRef.current.scrollTo(el, { offset: -72, duration: 1.05 });
         } else {
           el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
         }
@@ -83,7 +95,7 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
       }
 
       if (lenisRef.current && !reducedMotion) {
-        lenisRef.current.scrollTo(target, { offset: -64, duration: 1.1 });
+        lenisRef.current.scrollTo(target, { offset: -72, duration: 1.05 });
       } else if (typeof target === 'number') {
         window.scrollTo({ top: target, behavior: reducedMotion ? 'auto' : 'smooth' });
       } else if (target instanceof HTMLElement) {
@@ -94,7 +106,7 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
   );
 
   return (
-    <SmoothScrollContext.Provider value={{ scrollTo }}>
+    <SmoothScrollContext.Provider value={{ scrollTo, pauseScroll, resumeScroll }}>
       {children}
     </SmoothScrollContext.Provider>
   );

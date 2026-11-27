@@ -70,7 +70,7 @@ export function ContactSection() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <SectionHeading
-            index="06"
+            index="07"
             label="Contact"
             title="Connect Directly"
             subtitle="Reach out via email or connect through GitHub and LinkedIn."

@@ -52,7 +52,7 @@ export function AchievementsSection() {
     <section ref={sectionRef} id="credentials" className="relative scroll-mt-24 py-16 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
-          index="05"
+          index="06"
           label="Achievements & Certifications"
           title="Verified Credentials Registry"
           subtitle="Dedicated section structured exclusively for authentic, document-backed certifications and academic honors."

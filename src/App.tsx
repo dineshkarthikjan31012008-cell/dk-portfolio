@@ -9,29 +9,36 @@ import { ExperienceSection } from './components/ExperienceSection';
 import { Footer } from './components/Footer';
 import { HeroSection } from './components/HeroSection';
 import { Navbar } from './components/Navbar';
+import { ProjectsSection } from './components/ProjectsSection';
 import { SkillsSection } from './components/SkillsSection';
+import { TechMarquee } from './components/TechMarquee';
+import { SceneControlProvider } from './context/SceneControlContext';
 import { SmoothScrollProvider } from './context/SmoothScrollContext';
 
 export function App() {
   return (
     <MotionConfig reducedMotion="user">
-      <SmoothScrollProvider>
-        <div className="relative min-h-screen bg-[#04060c] text-slate-100">
-          <CustomCursor />
-          <CyberBackground />
-          <Navbar />
-          <main id="main-content" className="relative z-10">
-            <HeroSection />
-            <AboutSection />
-            <EducationSection />
-            <SkillsSection />
-            <ExperienceSection />
-            <AchievementsSection />
-            <ContactSection />
-          </main>
-          <Footer />
-        </div>
-      </SmoothScrollProvider>
+      <SceneControlProvider>
+        <SmoothScrollProvider>
+          <div className="relative min-h-screen bg-[#04060c] text-slate-100">
+            <CustomCursor />
+            <CyberBackground />
+            <Navbar />
+            <main id="main-content" className="relative z-10">
+              <HeroSection />
+              <TechMarquee />
+              <AboutSection />
+              <SkillsSection />
+              <ProjectsSection />
+              <ExperienceSection />
+              <EducationSection />
+              <AchievementsSection />
+              <ContactSection />
+            </main>
+            <Footer />
+          </div>
+        </SmoothScrollProvider>
+      </SceneControlProvider>
     </MotionConfig>
   );
 }
