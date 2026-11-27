@@ -1,13 +1,17 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion';
 import { Download, Menu, X } from 'lucide-react';
 import { NAV_ITEMS, PROFILE } from '../data/profile';
 import { useActiveSection } from '../hooks/useActiveSection';
+import { useSmoothScroll } from '../context/SmoothScrollContext';
+import { MagneticWrapper } from './MagneticButton';
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const activeId = useActiveSection(NAV_ITEMS.map((item) => item.id));
+  const { scrollTo } = useSmoothScroll();
+
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 220,
@@ -39,8 +43,13 @@ export function Navbar() {
     };
   }, [mobileOpen]);
 
-  const handleNavClick = () => {
+  const handleAnchorNavigation = (
+    e: MouseEvent<HTMLAnchorElement>,
+    targetId: string
+  ) => {
+    e.preventDefault();
     setMobileOpen(false);
+    scrollTo(`#${targetId}`);
   };
 
   return (
@@ -55,14 +64,15 @@ export function Navbar() {
       <header
         className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
           scrolled
-            ? 'border-b border-blue-500/20 bg-[#06080f]/85 shadow-lg shadow-black/40 backdrop-blur-xl'
-            : 'border-b border-transparent bg-[#06080f]/45 backdrop-blur-md'
+            ? 'border-b border-blue-500/20 bg-[#04060c]/88 shadow-lg shadow-black/50 backdrop-blur-xl'
+            : 'border-b border-transparent bg-[#04060c]/45 backdrop-blur-md'
         }`}
       >
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
           {/* Brand Monogram */}
           <a
             href="#home"
+            onClick={(e) => handleAnchorNavigation(e, 'home')}
             className="group flex items-center gap-3 rounded-lg py-1 pr-2 transition-colors"
             aria-label="DK Home"
           >
@@ -87,6 +97,7 @@ export function Navbar() {
                 <a
                   key={item.id}
                   href={`#${item.id}`}
+                  onClick={(e) => handleAnchorNavigation(e, item.id)}
                   aria-current={isActive ? 'page' : undefined}
                   className={`relative rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                     isActive
@@ -109,14 +120,16 @@ export function Navbar() {
 
           {/* Actions + Mobile Trigger */}
           <div className="flex items-center gap-2.5">
-            <a
-              href={resumePdfUrl}
-              download={PROFILE.resumePdfFilename}
-              className="btn-cyber-outline inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold tracking-wide text-cyan-200 sm:text-sm"
-            >
-              <Download className="h-3.5 w-3.5 text-cyan-300" aria-hidden="true" />
-              <span>Resume</span>
-            </a>
+            <MagneticWrapper>
+              <a
+                href={resumePdfUrl}
+                download={PROFILE.resumePdfFilename}
+                className="btn-cyber-outline inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold tracking-wide text-cyan-200 sm:text-sm"
+              >
+                <Download className="h-3.5 w-3.5 text-cyan-300" aria-hidden="true" />
+                <span>Resume</span>
+              </a>
+            </MagneticWrapper>
 
             <button
               type="button"
@@ -161,7 +174,7 @@ export function Navbar() {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', stiffness: 320, damping: 32 }}
-              className="absolute top-16 right-0 bottom-0 flex w-72 max-w-[85vw] flex-col justify-between border-l border-blue-500/25 bg-[#080d1a]/95 p-6 shadow-2xl backdrop-blur-xl"
+              className="absolute top-16 right-0 bottom-0 flex w-72 max-w-[85vw] flex-col justify-between border-l border-blue-500/25 bg-[#060914]/95 p-6 shadow-2xl backdrop-blur-xl"
             >
               <div className="space-y-1.5">
                 <p className="mb-3 font-mono text-[11px] tracking-widest text-cyan-400/80 uppercase">
@@ -173,7 +186,7 @@ export function Navbar() {
                     <a
                       key={item.id}
                       href={`#${item.id}`}
-                      onClick={handleNavClick}
+                      onClick={(e) => handleAnchorNavigation(e, item.id)}
                       aria-current={isActive ? 'page' : undefined}
                       className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm font-medium transition-all ${
                         isActive
@@ -194,7 +207,7 @@ export function Navbar() {
                 <a
                   href={resumePdfUrl}
                   download={PROFILE.resumePdfFilename}
-                  onClick={handleNavClick}
+                  onClick={() => setMobileOpen(false)}
                   className="btn-cyber-primary flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-white"
                 >
                   <Download className="h-4 w-4" aria-hidden="true" />

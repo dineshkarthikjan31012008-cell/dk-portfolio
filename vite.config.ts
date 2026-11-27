@@ -11,6 +11,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
+          gsap: ['gsap', 'lenis'],
           motion: ['framer-motion'],
           icons: ['lucide-react'],
         },
